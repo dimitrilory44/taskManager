@@ -32,5 +32,8 @@ build/
 ### VS Code ###
 .vscode/
 
-### Resources ###
-**/src/main/resources/**
+### Configuration locale (peut contenir des secrets) ###
+**/src/main/resources/*.properties
+!**/src/main/resources/error-messages.properties
+**/application-local.*
+.env
