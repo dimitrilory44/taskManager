@@ -1,5 +1,6 @@
 # Configuration commune, sans secret. Les valeurs ${...} viennent de variables
-# d'environnement ; celles sans valeur par défaut sont obligatoires.
+# d'environnement. ADMIN_PASSWORD et JWT_SECRET sont obligatoires : vides par
+# défaut, ils bloquent le démarrage tant qu'ils ne sont pas fournis.
 # Un fichier application.properties local (ignoré par Git) reste prioritaire.
 spring:
   application:
@@ -7,7 +8,7 @@ spring:
   datasource:
     url: ${DB_URL:jdbc:mysql://localhost:3306/taskmanager}
     username: ${DB_USERNAME:root}
-    password: ${DB_PASSWORD}
+    password: ${DB_PASSWORD:}
   jpa:
     hibernate:
       ddl-auto: update
@@ -24,9 +25,9 @@ api:
   admin:
     user-name: ${ADMIN_USERNAME:admin}
     email: ${ADMIN_EMAIL:admin@example.com}
-    password: ${ADMIN_PASSWORD}
+    password: ${ADMIN_PASSWORD:}
 
 jwt:
   # 32 caractères au minimum
-  secret: ${JWT_SECRET}
+  secret: ${JWT_SECRET:}
   expiration: ${JWT_EXPIRATION:3600000}

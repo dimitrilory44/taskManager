@@ -80,11 +80,11 @@ La configuration commune est dans `backend/src/main/resources/application.yml`. 
 
 | Variable | Rôle | Défaut |
 |---|---|---|
-| `DB_PASSWORD` | Mot de passe MySQL | obligatoire |
 | `ADMIN_PASSWORD` | Mot de passe du compte administrateur créé au démarrage | obligatoire |
 | `JWT_SECRET` | Clé de signature des tokens, 32 caractères minimum | obligatoire |
 | `DB_URL` | URL JDBC | `jdbc:mysql://localhost:3306/taskmanager` |
 | `DB_USERNAME` | Utilisateur MySQL | `root` |
+| `DB_PASSWORD` | Mot de passe MySQL | vide |
 | `ADMIN_USERNAME` | Nom du compte administrateur | `admin` |
 | `ADMIN_EMAIL` | Email du compte administrateur | `admin@example.com` |
 | `JWT_EXPIRATION` | Durée de vie d'un token, en millisecondes | `3600000` |
