@@ -5,12 +5,18 @@ on:
     branches: [master, develop]
   pull_request:
 
+# Un nouveau push annule l'exécution précédente de la même branche.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
 jobs:
   backend:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: backend
@@ -23,3 +29,6 @@ jobs:
           cache: maven
       - name: Compiler et tester
         run: ./mvnw -B verify
+      - name: Résumer les tests et la couverture
+        if: always()
+        run: python3 ../.github/scripts/test_summary.py target >> "$GITHUB_STEP_SUMMARY"

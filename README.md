@@ -26,7 +26,7 @@ API de gestion de projets et de tâches, sécurisée par JWT, développée avec 
 | Base de données | MySQL (H2 pour les tests) |
 | Mapping | MapStruct 1.5.5, DTO en records Java |
 | Documentation | springdoc-openapi (Swagger UI) |
-| Tests | JUnit 5, Mockito, Spring Security Test |
+| Tests | JUnit 5, Mockito, Spring Security Test, JaCoCo |
 | Build | Maven 3.9.9 |
 
 ## Architecture
@@ -112,6 +112,8 @@ cd backend
 ```
 
 Les tests utilisent une base H2 en mémoire et ne demandent aucune configuration.
+
+`./mvnw verify` calcule aussi la couverture avec JaCoCo (rapport dans `target/site/jacoco/index.html`) et échoue si celle des domaines `project` ou `task` passe sous le minimum fixé dans `pom.xml`. GitHub Actions lance cette commande sur chaque pull request et affiche un résumé des tests et de la couverture.
 
 ## Feuille de route
 
