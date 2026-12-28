@@ -26,7 +26,7 @@ API de gestion de projets et de tâches, sécurisée par JWT, développée avec 
 | Base de données | MySQL (H2 pour les tests) |
 | Mapping | MapStruct 1.5.5, DTO en records Java |
 | Documentation | springdoc-openapi (Swagger UI) |
-| Tests | JUnit 5, Mockito, Spring Security Test |
+| Tests | JUnit 5, Mockito, Spring Security Test, JaCoCo |
 | Build | Maven 3.9.9 |
 
 ## Architecture
@@ -76,33 +76,30 @@ La documentation complète est disponible sur `http://localhost:8080/swagger-ui.
 
 ### Configuration
 
-Le fichier `src/main/resources/application.properties` n'est pas versionné. Créez-le à partir de ce modèle :
+La configuration commune est dans `backend/src/main/resources/application.yml`. Les secrets n'y figurent pas et se fournissent par variables d'environnement :
 
-```properties
-# API
-api.prefix=api
-api.version=v1
+| Variable | Rôle | Défaut |
+|---|---|---|
+| `ADMIN_PASSWORD` | Mot de passe du compte administrateur créé au démarrage | obligatoire |
+| `JWT_SECRET` | Clé de signature des tokens, 32 caractères minimum | obligatoire |
+| `DB_URL` | URL JDBC | `jdbc:mysql://localhost:3306/taskmanager` |
+| `DB_USERNAME` | Utilisateur MySQL | `root` |
+| `DB_PASSWORD` | Mot de passe MySQL | vide |
+| `ADMIN_USERNAME` | Nom du compte administrateur | `admin` |
+| `ADMIN_EMAIL` | Email du compte administrateur | `admin@example.com` |
+| `JWT_EXPIRATION` | Durée de vie d'un token, en millisecondes | `3600000` |
 
-# Compte administrateur créé au démarrage
-api.admin.user-name=admin
-api.admin.email=admin@example.com
-api.admin.password=changeme
-api.admin.role=ADMIN
+Pour le développement, un fichier `backend/src/main/resources/application.properties` local peut remplacer ces valeurs. Il est ignoré par Git et prioritaire sur `application.yml`.
 
-# JWT
-jwt.secret=une-cle-secrete-longue-d-au-moins-32-caracteres
-jwt.expiration=3600000
-
-# Base de données
-spring.datasource.url=jdbc:mysql://localhost:3306/taskmanager
-spring.datasource.username=root
-spring.datasource.password=changeme
-spring.jpa.hibernate.ddl-auto=update
-```
+Les messages d'erreur de l'API sont dans `error-messages.properties`, dans le même dossier.
 
 ### Démarrage
 
 ```bash
+export DB_PASSWORD=...
+export ADMIN_PASSWORD=...
+export JWT_SECRET=$(openssl rand -hex 32)
+
 cd backend
 ./mvnw spring-boot:run
 ```
@@ -114,6 +111,10 @@ cd backend
 ./mvnw test
 ```
 
+Les tests utilisent une base H2 en mémoire et ne demandent aucune configuration.
+
+`./mvnw verify` calcule aussi la couverture avec JaCoCo (rapport dans `target/site/jacoco/index.html`) et échoue si celle des domaines `project` ou `task` passe sous le minimum fixé dans `pom.xml`. GitHub Actions lance cette commande sur chaque pull request et affiche un résumé des tests et de la couverture.
+
 ## Feuille de route
 
 - [x] Authentification JWT et gestion des rôles
@@ -121,8 +122,8 @@ cd backend
 - [x] Gestion d'erreurs centralisée et documentation Swagger
 - [x] Tests unitaires et d'intégration sur l'authentification
 - [ ] Conteneurisation : Dockerfile et `docker-compose` avec MySQL
-- [ ] Intégration continue avec GitHub Actions
-- [ ] Extension des tests aux modules projets et tâches
+- [x] Intégration continue avec GitHub Actions
+- [ ] Extension des tests aux modules projets et tâches (création et liste couvertes)
 - [ ] Frontend Angular
 
 ## Auteur
