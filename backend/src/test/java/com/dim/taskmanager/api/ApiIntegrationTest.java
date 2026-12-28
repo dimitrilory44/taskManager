@@ -18,6 +18,8 @@ import org.springframework.transaction.annotation.Transactional;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import jakarta.persistence.EntityManager;
+
 /**
  * Base des tests qui traversent toute l'application : HTTP, sécurité, services et base H2.
  */
@@ -35,6 +37,9 @@ abstract class ApiIntegrationTest {
 
 	@Autowired
 	protected ObjectMapper objectMapper;
+
+	@Autowired
+	private EntityManager entityManager;
 
 	/** Inscrit un utilisateur et retourne son ID. */
 	protected long register(String userName) throws Exception {
@@ -61,6 +66,13 @@ abstract class ApiIntegrationTest {
 			.at("/data/id").asLong();
 	}
 
+	/** Relit une entité en base, sans passer par le cache de la transaction de test. */
+	protected <T> T reload(Class<T> entityType, long id) {
+		entityManager.flush();
+		entityManager.clear();
+		return entityManager.find(entityType, id);
+	}
+
 	protected static String emailOf(String userName) {
 		return userName + "@example.com";
 	}
@@ -73,7 +85,7 @@ abstract class ApiIntegrationTest {
 		return request.contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(body));
 	}
 
-	private JsonNode postForJson(MockHttpServletRequestBuilder request) throws Exception {
+	protected JsonNode postForJson(MockHttpServletRequestBuilder request) throws Exception {
 		String body = mockMvc.perform(request)
 			.andExpect(status().isCreated())
 			.andReturn().getResponse().getContentAsString();

@@ -26,30 +26,31 @@ class SecurityApiTest extends ApiIntegrationTest {
 	}
 
 	@Test
-	void should_Return403_When_UserCallsAdminRoute() throws Exception {
+	void should_Return401_When_PasswordIsWrong() throws Exception {
+		// Given
 		register("alice");
-		String token = login(emailOf("alice"), PASSWORD);
 
-		mockMvc.perform(authenticated(get(API + "/admin/users"), token))
-			.andExpect(status().isForbidden())
-			.andExpect(jsonPath("$.error").value("Accès refusé"));
+		// When / Then
+		mockMvc.perform(json(post(API + "/auth/login"), Map.of(
+				"email", emailOf("alice"), "password", "mauvais-mot-de-passe")))
+			.andExpect(status().isUnauthorized())
+			.andExpect(jsonPath("$.error").value("Identifiants invalides"));
 	}
 
 	@Test
-	void should_ListUsersWithoutAdmins_When_AdminCallsAdminRoute() throws Exception {
-		register("alice");
-		String token = login("admin@example.com", "admin-password");
-
-		mockMvc.perform(authenticated(get(API + "/admin/users"), token))
-			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.content[?(@.userName == 'alice')]").exists())
-			.andExpect(jsonPath("$.content[?(@.userName == 'admin')]").doesNotExist());
+	void should_Return400_When_RegisteredEmailIsInvalid() throws Exception {
+		mockMvc.perform(json(post(API + "/auth/register"), Map.of(
+				"userName", "alice", "email", "pas-un-email", "password", PASSWORD)))
+			.andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.fieldErrors.email").value("L'email doit être valide"));
 	}
 
 	@Test
 	void should_Return409_When_EmailIsAlreadyUsed() throws Exception {
+		// Given
 		register("alice");
 
+		// When / Then
 		mockMvc.perform(json(post(API + "/auth/register"), Map.of(
 				"userName", "alice2", "email", emailOf("alice"), "password", PASSWORD)))
 			.andExpect(status().isConflict())
